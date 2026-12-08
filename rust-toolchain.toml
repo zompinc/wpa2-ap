@@ -1,0 +1,6 @@
+# The same compiler as sunxi-hal and rockchip-hal, which depend on this
+# crate; the target is theirs, to check that the crate builds without std.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-unknown-none-softfloat"]

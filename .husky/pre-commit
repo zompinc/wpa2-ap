@@ -24,3 +24,4 @@ echo "$staged" |
 
 # Stack checks go here, e.g. `dotnet format --verify-no-changes <sln> whitespace`
 # or `cargo fmt --check`.
+cargo fmt --check

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+env:
+  ACT:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    # Public repo: GitHub-hosted only; fork PRs must never reach a self-hosted runner.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The version, components and target come from rust-toolchain.toml,
+      # the same file local builds use.
+      - name: Rust toolchain
+        run: |
+          if ! command -v rustup > /dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !env.ACT }}
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy (host, with the tests)
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      # The HALs' target: proves the crate builds without std.
+      - name: Clippy (bare metal)
+        run: cargo clippy --lib --locked --target aarch64-unknown-none-softfloat -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Docs
+        run: cargo doc --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+      # The oldest Rust the crate says it builds with (rust-version).
+      - name: Minimum Rust
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" check --lib --locked
