@@ -1,0 +1,26 @@
+[package]
+name = "wpa2-ap"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "WPA2-Personal for a no_std access point: the PMK, the four-way handshake and its keys"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zompinc/wpa2-ap"
+keywords = ["wpa2", "wifi", "no_std", "eapol", "802-11"]
+categories = ["embedded", "no-std", "network-programming"]
+publish = false
+
+[dependencies]
+# HMAC-SHA1: the PMK (PBKDF2), the PRF that derives the PTK, and the MICs.
+sha1 = { version = "0.11", default-features = false }
+hmac = { version = "0.13", default-features = false }
+# AES key wrap (RFC 3394) of the group key in message 3; it brings aes.
+aes-kw = { version = "0.3", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
